@@ -1,0 +1,7 @@
+PUBBLICAZIONE 2027.1.4 — Toni707/Aurora-XP-Professional
+1. Installare GitHub CLI (https://cli.github.com/) se non gia presente.
+2. Chiudere Aurora ed eseguire Aggiorna_Aurora.vbs di questo archivio. Completare la compilazione.
+3. Avviare Pubblica_Release.bat; autorizzare GitHub nel browser con l'account Toni707. Se Windows blocca lo script, verificare il contenuto e avviarlo in PowerShell secondo la propria policy aziendale/personale.
+4. Confermare la pubblicazione pubblica solo se si hanno i diritti sulle risorse grafiche. Lo script crea una bozza, carica ZIP e manifest firmato, poi pubblica la release.
+5. Dal Centro aggiornamenti di Aurora importare il file update-channel.json mostrato al termine. Questo file autorizza la chiave pubblica. Custodire e fare un backup privato della chiave in %LOCALAPPDATA%\AuroraPublisher\aurora-ed25519.key; non inviarla in chat o su GitHub. Non sostituirla nelle release successive.
+La release non contiene le registrazioni WAV originali di XP. L'EXE richiede Windows x64; non e firmato Authenticode. Il manifest ha firma Ed25519. La procedura PowerShell/GitHub CLI non e stata collaudata su Windows in questo ambiente.

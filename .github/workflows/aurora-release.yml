@@ -1,0 +1,64 @@
+name: Aurora Update
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+concurrency:
+  group: aurora-release
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: Aurora_XP
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Determine version
+        id: version
+        run: |
+          $line = Get-Content aurora_update.py | Where-Object { $_ -match '^VERSION = ''([0-9]+\.[0-9]+\.[0-9]+)''$' }
+          if ($line -notmatch '^VERSION = ''([0-9]+\.[0-9]+\.[0-9]+)''$') { throw 'Invalid version' }
+          $v = $Matches[1]
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$v") { throw 'Tag/version mismatch' }
+          "version=$v" >> $env:GITHUB_OUTPUT
+      - name: Build Windows application
+        run: |
+          python -m pip install -r requirements-build.txt
+          if ($LASTEXITCODE) { throw 'Dependencies failed' }
+          python -m PyInstaller --noconfirm --clean --windowed --onedir --name AuroraXP --icon Aurora.ico --add-data 'Apply_Update.ps1;.' --add-data 'bliss.jpg;.' --add-data 'Aurora.ico;.' --add-data 'Aurora_logo.png;.' --add-data 'Aurora_symbol.png;.' aurora.py
+          if ($LASTEXITCODE) { throw 'Build failed' }
+      - name: Sign release
+        env:
+          AURORA_SIGNING_KEY: ${{ secrets.AURORA_SIGNING_KEY }}
+          AURORA_PUBLIC_KEY: ${{ vars.AURORA_PUBLIC_KEY }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if (!$env:AURORA_SIGNING_KEY -or !$env:AURORA_PUBLIC_KEY) { throw 'Signing credentials missing' }
+          $key = Join-Path $env:RUNNER_TEMP 'aurora-ed25519.key'
+          try {
+            [IO.File]::WriteAllBytes($key,[Convert]::FromBase64String($env:AURORA_SIGNING_KEY))
+            python Pubblica_Aggiornamento.py $env:VERSION dist/AuroraXP "https://github.com/$env:GITHUB_REPOSITORY/releases/download/v$env:VERSION" --key $key --out release
+            if ($LASTEXITCODE) { throw 'Signing failed' }
+            $cfg = Get-Content release/update-channel.json -Raw | ConvertFrom-Json
+            if ($cfg.public_key -cne $env:AURORA_PUBLIC_KEY) { throw 'Signing key mismatch' }
+            $cfg.manifest = "https://github.com/$env:GITHUB_REPOSITORY/releases/latest/download/manifest.json"
+            $cfg | ConvertTo-Json | Set-Content -Encoding utf8 release/update-channel.json
+          } finally { Remove-Item $key -Force -ErrorAction SilentlyContinue }
+      - name: Publish new release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          $tag = "v$env:VERSION"
+          gh release create $tag --repo $env:GITHUB_REPOSITORY --target $env:GITHUB_SHA --draft --title "Aurora XP Professional $env:VERSION" --notes 'Aurora Update: signed Windows x64 package.' "release/AuroraXP-$env:VERSION.zip" release/manifest.json release/update-channel.json
+          if ($LASTEXITCODE) { throw 'Release creation failed (check existing releases)' }
+          gh release edit $tag --repo $env:GITHUB_REPOSITORY --draft=false --latest
+          if ($LASTEXITCODE) { throw 'Release publication failed' }

@@ -1,0 +1,2 @@
+Aurora 2027.1.4 — Luna Transitions
+Dissolvenze di boot, benvenuto, desktop, disconnessione e spegnimento. Startup dopo 900 ms di Benvenuto; Logoff e Shutdown completano la riproduzione prima della dissolvenza finale. Tempi scelti per imitare XP, non misurati su XP originale. Suoni utente invariati.

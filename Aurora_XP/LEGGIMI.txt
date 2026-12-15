@@ -1,0 +1,20 @@
+AURORA XP PROFESSIONAL - INSTALLER POWERSHELL
+Estrarre l'intera cartella e fare doppio clic su Avvia_Installer.vbs.
+Windows 10/11 a 64 bit, Internet e spazio libero sufficiente (consigliati 4 GB).
+L'installer scarica Python 3.12.10 dal sito ufficiale, verifica la firma digitale,
+installa Qt e PyInstaller, compila AuroraXP.exe e installa la cartella completa.
+Non serve installare Python o Inno Setup a mano. Nessuna finestra CMD prevista.
+L'eseguibile non e gia incluso: viene compilato sul PC. Il primo avvio richiede rete.
+L'installer funziona per utente corrente. Non altera permanentemente la execution policy.
+L'applicazione resta un desktop Python, non un kernel indipendente.
+Il logo originale Aurora e Bliss sono inclusi. Nessun logo Microsoft aggiunto.
+Test: sintassi Python e archivio; PowerShell e compilazione Windows non collaudati.
+
+Logo definitivo scelto dall’utente: Aurora_logo.png. Simbolo compatto: Aurora_symbol.png e Aurora.ico. Integrato in avvio, accesso, Start, pannello di controllo e installer.
+
+
+REVISIONE INSTALLER: controllo esplicito del codice di uscita, log completo e test import Qt. Avvia_Senza_Compilare.vbs consente di provare il sorgente usando Python gia installato; Apri_Log.vbs apre il rapporto. Non cancellare i dati utente.
+
+Aggiornamento: nuovo simbolo trasparente per Start e icona EXE multirisoluzione; logo di avvio proporzionato. Chiudere Aurora prima di reinstallare.
+
+Correzione installer: ricerca Python 3.12 x64 nelle cartelle standard, nel registro e tramite launcher; verifica architettura; log di setup Python in %LOCALAPPDATA%\AuroraXP\Build\python-setup.log. Nessuna cancellazione dei dati utente.
