@@ -5,7 +5,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QApplication, QMessageBox, QDialog, QVBoxLayout, QLabel, QPushButton, QDateTimeEdit, QFileDialog
 from PySide6.QtCore import QDateTime
-VERSION = '2027.1.4'
+VERSION = '2027.1.5'
 LIMIT = 2 * 1024**3
 
 def version(s):
@@ -133,8 +133,13 @@ class Updates:
         helper=self.app_dir/'Apply_Update.ps1'
         try:
             target=self.pending[1]; copied=target.parent/'Apply_Update.ps1';shutil.copy2(helper,copied)
+            area=getattr(self.shell,'area',None)
+            if area is not None:
+                area.closeAllSubWindows()
+                if area.subWindowList():
+                    self.due=datetime.datetime.now()+datetime.timedelta(minutes=5);return
             ps=Path(os.environ['SystemRoot'])/'System32/WindowsPowerShell/v1.0/powershell.exe'
-            subprocess.Popen([str(ps),'-NoProfile','-ExecutionPolicy','Bypass','-File',str(copied),'-ParentId',str(os.getpid()),'-Stage',str(target)],creationflags=0x08000000)
+            subprocess.Popen([str(ps),'-NoProfile','-ExecutionPolicy','Bypass','-File',str(copied),'-ParentId',str(os.getpid()),'-Stage',str(target)],cwd=str(target.parent),creationflags=0x08000000)
         except Exception as e:
             self.due=datetime.datetime.now()+datetime.timedelta(hours=1);QMessageBox.warning(self.shell,'Aggiornamenti',str(e));return
-        self.pending=None; QApplication.quit()
+        self.pending=None; self.poll.stop(); self.check_timer.stop(); self.shell.close(); QApplication.quit()
