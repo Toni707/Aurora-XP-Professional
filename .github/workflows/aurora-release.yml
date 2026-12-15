@@ -3,6 +3,10 @@ on:
   workflow_dispatch:
   push:
     tags: ['v*']
+    branches: ['main']
+    paths:
+      - 'Aurora_XP/aurora_update.py'
+      - '.github/workflows/aurora-release.yml'
 permissions:
   contents: write
 concurrency:
